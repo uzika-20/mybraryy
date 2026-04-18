@@ -1,0 +1,30 @@
+if (process.env.NODE_ENV !== 'production'){
+    require('dotenv').config();
+}
+
+const express = require('express')
+const app = express()
+const expressLayouts = require('express-ejs-layouts')
+
+const indexRouter = require("./routes/index")
+
+app.set('view engine', 'ejs')
+app.set('views', __dirname + '/views')/* all different views of the file are going to go for our server  */
+app.set('layout', 'layouts/layout')/* every single file is going to be put inside this layout file so we don't have to duplicate all of the beginning HTML and ending HTML of our project such as header and footer */
+app.use(expressLayouts)/* tells our express application that we want to use express layouts */
+app.use(express.static('public'))/* tells express where our public files are going to be  */
+
+const mongoose = require('mongoose')
+mongoose.connect(process.env.DATABASE_URL)
+
+const db = mongoose.connection
+db.on('error',error => console.error(error))
+
+
+db.once('open',() => console.log('connected to mangoose'))
+
+
+app.use('/',indexRouter)
+
+
+app.listen(process.env.PORT || 3000)
